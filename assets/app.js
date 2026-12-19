@@ -36,7 +36,10 @@
   const dOf = ts => new Date(ts * 1000).toISOString().slice(0, 10);
   const addDays = (d, n) => dOf(tsOf(d) + n * DAY);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const COLORS = ['--s1', '--s2', '--s3', '--s4', '--s6', '--s8', '--s7', '--s9', '--s5'];
+  // Fixed order, validated for colour vision deficiency (scripts in the dataviz check); slot 9 is the neutral for 'Other'.
+  const COLORS = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8', '--s9'];
+  // Soft vertical fade under a lone line, in the series colour.
+  const fade = color => u => { const b = u.bbox; if (!b || !isFinite(b.top) || !isFinite(b.height) || b.height <= 0) return color + '20'; const g = u.ctx.createLinearGradient(0, b.top, 0, b.top + b.height); g.addColorStop(0, color + '40'); g.addColorStop(1, color + '00'); return g; };
 
   // ------------------------------------------------------------------ chart specs
   // agg: how a daily column becomes weekly. sum = flows; mean = daily distinct counts and rates; last = levels.
@@ -240,8 +243,8 @@
       const color = css(COLORS[i % COLORS.length]);
       const isBar = (spec.type === 'bar' || s.bars) && bar;
       series.push({
-        label: s.label, stroke: color, width: isBar ? 0 : 1.6,
-        fill: isBar ? color : (stacked ? color + '55' : undefined),
+        label: s.label, stroke: color, width: isBar ? 0 : 2,
+        fill: isBar ? color : (stacked ? color + '55' : (f.ser.length === 1 ? fade(color) : undefined)),
         paths: isBar ? bar : undefined, points: { show: false },
         scale: s.bars ? 'y2' : 'y',
         value: (u, v, si, di) => di == null ? '' : fmt(raw[si - 1][di], spec.unit),
@@ -314,7 +317,7 @@
   function pump() {
     if (!queue.length) { pumping = false; return; }
     pumping = true;
-    render(queue.shift());
+    try { render(queue.shift()); } catch (e) { console.error(e); }
     (window.requestIdleCallback || (f => setTimeout(f, 16)))(pump);
   }
   function enqueue(id) { if (!queue.includes(id)) queue.push(id); if (!pumping) pump(); }
