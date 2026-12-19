@@ -76,7 +76,7 @@
 
     burn_c: { file: 'burn', title: 'AVAX burned on the C-Chain', unit: 'avax', type: 'bar', series: [{ k: 'c_chain', label: 'AVAX burned', agg: 'sum' }],
       m: M('Change in the balance of the C-Chain burn address 0x0100000000000000000000000000000000000000 over the UTC day. All C-Chain transaction fees go to this address, which nobody controls.', SRC.rpc,
-        'Cross-checked daily against Builder Hub fees and Routescan fees. Includes any AVAX sent to the address directly. The public node keeps no state before about block 1,000 (Dec 2020), so the first days are empty.') },
+        'Cross-checked daily against Builder Hub fees and Routescan fees. Includes any AVAX sent to the address directly. The public node keeps no state for the first weeks of the chain (to 2020-11-10) and cannot rebuild the state at block 8,674,855, so those days and 2021-12-24 and 2021-12-25 are empty.') },
     burn_usd: { file: 'burn', title: 'C-Chain fees in USD', unit: 'usd', type: 'bar', series: [{ k: 'c_chain_usd', label: 'USD', agg: 'sum' }],
       m: M('Daily AVAX burned times the AVAX-USD close of the same UTC day.', SRC.rpc + '; ' + SRC.cb, 'Starts 2021-10-01, the first Coinbase daily candle.') },
     burn_cum: { file: 'burn', title: 'AVAX burned on the C-Chain, all time', unit: 'avax', series: [{ k: 'c_chain_cum', label: 'Cumulative burn', agg: 'last' }],
@@ -117,6 +117,17 @@
     price: { file: 'market', title: 'AVAX price', unit: 'price', series: [{ k: 'price', label: 'AVAX-USD close', agg: 'last' }], log: true,
       m: M('Daily close (00:00 UTC next day) of AVAX-USD.', SRC.cb + '. Cross-checked against CoinGecko and Kraken.', 'Starts 2021-10-01, the first Coinbase daily candle. Log scale.') },
   };
+
+  // Single-line UTC tick labels: "Dec 5" for short ranges, month names with the year on January otherwise.
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function xVal(u, splits, ai, space, incr) {
+    return splits.map(ts => {
+      const d = new Date(ts * 1000), m = d.getUTCMonth();
+      if (incr < 28 * DAY) return `${MON[m]} ${d.getUTCDate()}`;
+      if (incr >= 365 * DAY) return String(d.getUTCFullYear());
+      return m === 0 ? String(d.getUTCFullYear()) : MON[m];
+    });
+  }
 
   function ratio(a, b, k = 1) { return a.map((v, i) => (v == null || !b[i]) ? null : v / b[i] * k); }
 
@@ -239,7 +250,7 @@
     if (stacked) series.slice(1).reverse(); // order kept; layers are cumulative
     const axisVal = (u, vals) => vals.map(v => v == null ? '' : fmt(v, spec.unit).replace(' AVAX', '').replace(' nAVAX', ''));
     const axes = [
-      { stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { stroke: grid }, size: 36 },
+      { stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { stroke: grid }, size: 34, values: xVal },
       { stroke: muted, grid: { stroke: grid, width: 1 }, ticks: { show: false }, size: 58, values: axisVal },
     ];
     const scales = { x: { time: true }, y: spec.log ? { distr: 3 } : { range: (u, mn, mx) => [Math.min(0, mn), mx * 1.05 || 1] } };
@@ -297,7 +308,26 @@
     return el;
   }
 
-  function renderAll() { for (const [id, r] of charts) if (D[r.spec.file]) render(id); }
+  // Draw a chart only when its card nears the viewport, one per frame, so first load stays responsive.
+  const queue = [];
+  let pumping = false;
+  function pump() {
+    if (!queue.length) { pumping = false; return; }
+    pumping = true;
+    render(queue.shift());
+    (window.requestIdleCallback || (f => setTimeout(f, 16)))(pump);
+  }
+  function enqueue(id) { if (!queue.includes(id)) queue.push(id); if (!pumping) pump(); }
+  const cardIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id.slice(2);
+    cardIO.unobserve(e.target);
+    charts.get(id).seen = true;
+    enqueue(id);
+  }), { rootMargin: '200px 0px' }) : null;
+  function lazyRender(id) { const r = charts.get(id); if (cardIO) cardIO.observe(r.card); else render(id); }
+
+  function renderAll() { for (const [id, r] of charts) if (D[r.spec.file] && (r.seen || !cardIO)) enqueue(id); }
 
   // ------------------------------------------------------------------ sections
   function initSection(sec) {
@@ -308,7 +338,7 @@
       if (started) return; started = true;
       const files = (sec.dataset.files || '').split(',').filter(Boolean);
       Promise.all(files.concat(['upgrades']).map(load)).then(() => {
-        if (grid) grid.dataset.charts.split(',').forEach(render);
+        if (grid) grid.dataset.charts.split(',').forEach(lazyRender);
         extras(sec.id);
       }).catch(e => { sec.insertAdjacentHTML('beforeend', `<p class="err">Could not load data: ${e.message}</p>`); });
     };
@@ -337,7 +367,7 @@
         fact(`${s.expiring['30d'].validators}`, `Validators ending within 30 days without auto-renew (${fmt(s.expiring['30d'].stake, 'avax')})`) +
         fact(`${s.autorenew_validators}`, 'Validators set to auto-renew (ACP-236)') +
         fact(`${s.uptime_below_90}`, 'Validators below 90% uptime, as seen by the public API node') +
-        `<p class="note" style="grid-column:1/-1">Live P-Chain snapshot taken ${at} UTC. Supply is platform.getCurrentSupply, an upper bound that does not subtract burned AVAX. Stake concentration counts each validator's own plus delegated stake.</p>`;
+        `<p class="note" style="grid-column:1/-1">Live P-Chain snapshot taken ${at} UTC. Supply is platform.getCurrentSupply, an upper bound that does not subtract burned AVAX. Stake concentration counts each validator's own plus delegated stake. Many validators stake for short periods (2 to 30 days) and restake by hand, so a period ending is not the same as a validator leaving.</p>`;
     }
     if (id === 'l1s') {
       const l = D.l1;
@@ -380,7 +410,7 @@
       ['DeFi TVL', fmt(k.tvl.value, 'usd'), chg(k.tvl.change_pct, 'vs 30 days ago')],
       ['Stablecoin supply', fmt(k.stables.value, 'usd'), chg(k.stables.change_pct, 'vs 30 days ago')],
     ];
-    $('#kpis').innerHTML = cards.map(([t, v, s]) => `<div class="kpi"><h3>${t}</h3><div class="v">${v}</div>${s}</div>`).join('');
+    $('#kpis').innerHTML = cards.map(([t, v, s]) => `<div class="kpi"><h2>${t}</h2><div class="v">${v}</div>${s}</div>`).join('');
     $('#through').textContent = m.last_complete_day;
   }
   function health(h) {

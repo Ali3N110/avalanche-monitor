@@ -121,7 +121,9 @@ def update_boundaries(cache_path, first_day, last_needed_day, workers=3, log=pri
         except FetchError as e:
             # The public node keeps no state for the first blocks of the chain (before ~block 1000,
             # Dec 2020). Store null: those days get no RPC burn value, everything later is unaffected.
-            if "no state found" not in str(e):
+            # Same for a short range around block 8,674,855 (2021-12-24) where the node reports
+            # "incorrect state root on reconstruction".
+            if "no state found" not in str(e) and "incorrect state root" not in str(e):
                 raise
             bal = None
         return d, [b, bal]

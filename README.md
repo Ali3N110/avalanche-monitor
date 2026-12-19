@@ -61,8 +61,10 @@ python -m http.server 8000                              # open http://localhost:
 ## Known limitations
 
 - Builder Hub's P-Chain, X-Chain and L1 fee series and its rewards series update about a month late. Charts that use them say how far they run.
-- Builder Hub has no C-Chain values for 25 days in 2020 and 2021. Transactions for those days come from Routescan and are listed in `data/cchain.json` (`tx_filled_days`). Other Builder Hub series stay empty on those days.
-- The public C-Chain node keeps no state before about block 1,000 (December 2020), so burn for the first days of the chain is not shown.
+- Builder Hub has no C-Chain values for 25 days in 2020 and 2021. On 21 of them the chain produced no block at all (proven by the day boundaries), so transactions are 0 (`tx_zero_block_days`). The other 4 come from Routescan (`tx_filled_days`). Other Builder Hub series stay empty on those days.
+- The public C-Chain node keeps no state for the first weeks of the chain (to 2020-11-10) and cannot rebuild state around block 8,674,855, so RPC burn is missing for those days and for 2021-12-24 and 2021-12-25 (`burn_rpc_missing_days`).
+- Active addresses, new addresses, contracts, deployers and gas are single-source (Builder Hub). Example: 5.9M active addresses on 2026-04-25 has no second source to confirm it.
+- Builder Hub and Routescan daily transactions differ by more than 1% on 316 days, almost all in 2020 and 2021. Since 2022 only two days exceed 1%, both by about 1%. Only the last 30 days are a hard check.
 - Delegation counts from Builder Hub (end of day) and the live P-Chain read can differ by several percent because delegations end continuously. Stake amounts are compared instead.
 - DefiLlama circulating stablecoin supply excludes issuer-held tokens, so it is lower than on-chain totalSupply for some tokens.
 - Most active L1s come from Builder Hub, which indexes activity for only some chains.

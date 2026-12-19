@@ -52,6 +52,15 @@ def build(now=None):
     tx_rs = S.cut(X.routescan_daily("dailytx", "transactionCount", C_START, lcd), lcd)
     fee_rs = S.cut(X.routescan_daily("dailytxnfee", "transactionFee_Eth", C_START, lcd), lcd)
     tx, tx_filled, tx_missing = S.fill_gaps(tx_hub, tx_rs)
+    # Days with no block at all (early 2020) have no row in either source. The RPC day boundaries
+    # prove zero blocks, hence zero transactions; anything else stays missing and fails the check.
+    log("c-chain rpc: day boundaries")
+    bounds = cchain.update_boundaries(os.path.join(CACHE, "c_day_boundaries.json"), C_START, today, log=log)
+    blocks, burn_wei = cchain.daily_from_boundaries(bounds, days)
+    tx_zero_block_days = [d for d in tx_missing if blocks.get(d) == 0]
+    for d in tx_zero_block_days:
+        tx[d] = 0.0
+    tx_missing = [d for d in tx_missing if d not in tx_zero_block_days]
     rep.require("tx_no_gaps", "C-Chain daily transactions have no missing days after gap fill",
                 not tx_missing and max(tx) == lcd, f"missing={tx_missing[:5]} last={max(tx)} filled_from_routescan={len(tx_filled)}")
     hub_gap_days = set(S.gaps(tx_hub))
@@ -69,9 +78,6 @@ def build(now=None):
                     not extra and max(s) == lcd, f"unexpected gaps={sorted(extra)[:5]} last={max(s)}")
 
     # ---------------------------------------------------------------- C-Chain burn and blocks (RPC)
-    log("c-chain rpc: day boundaries")
-    bounds = cchain.update_boundaries(os.path.join(CACHE, "c_day_boundaries.json"), C_START, today, log=log)
-    blocks, burn_wei = cchain.daily_from_boundaries(bounds, days)
     burn_c = {d: wei_to_avax(w) for d, w in burn_wei.items()}
     burn_c_cum = {d: wei_to_avax(int(bounds[S.add_days(d, 1)][1])) for d in burn_c}  # through end of d
     rep.require("burn_rpc_recent", "C-Chain burn (RPC) present for every day of the last 365",
@@ -121,6 +127,8 @@ def build(now=None):
         "gas_used": gas_used, "gas_price_mean_navax": gas_price, "blocks": blocks, "block_interval_s": interval,
     }, days)
     out["cchain"]["tx_filled_days"] = tx_filled
+    out["cchain"]["tx_zero_block_days"] = tx_zero_block_days
+    out["cchain"]["burn_rpc_missing_days"] = [d for d in days if d in blocks and d not in burn_c]
     out["cchain"]["gas_recent"] = [{"date": r["d"], "p50": r.get("p50"), "p95": r.get("p95"),
                                     "floor": (r.get("floor") or {}).get("floor")}
                                    for r in sorted(gas["daily"], key=lambda r: r["d"]) if r["d"] <= lcd]

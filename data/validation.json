@@ -1,0 +1,388 @@
+{
+ "last_complete_day": "2026-12-18",
+ "summary": {
+  "pass": 29,
+  "warn": 5,
+  "fail": 0
+ },
+ "checks": [
+  {
+   "id": "tx_no_gaps",
+   "name": "C-Chain daily transactions have no missing days after gap fill",
+   "status": "pass",
+   "detail": "missing=[] last=2026-12-18 filled_from_routescan=4"
+  },
+  {
+   "id": "active_addresses_gaps",
+   "name": "active_addresses: no gaps beyond the known 2020-2021 Builder Hub gap days",
+   "status": "pass",
+   "detail": "unexpected gaps=[] last=2026-12-18"
+  },
+  {
+   "id": "active_senders_gaps",
+   "name": "active_senders: no gaps beyond the known 2020-2021 Builder Hub gap days",
+   "status": "pass",
+   "detail": "unexpected gaps=[] last=2026-12-18"
+  },
+  {
+   "id": "gas_used_gaps",
+   "name": "gas_used: no gaps beyond the known 2020-2021 Builder Hub gap days",
+   "status": "pass",
+   "detail": "unexpected gaps=[] last=2026-12-18"
+  },
+  {
+   "id": "fees_hub_gaps",
+   "name": "fees_hub: no gaps beyond the known 2020-2021 Builder Hub gap days",
+   "status": "pass",
+   "detail": "unexpected gaps=[] last=2026-12-18"
+  },
+  {
+   "id": "burn_rpc_recent",
+   "name": "C-Chain burn (RPC) present for every day of the last 365",
+   "status": "pass",
+   "detail": ""
+  },
+  {
+   "id": "burn_rpc_nonneg",
+   "name": "burn_rpc: no negative values",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "id": "blocks_nonneg",
+   "name": "blocks: no negative values",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "id": "price_cg",
+   "name": "AVAX daily close: Coinbase vs CoinGecko (last 90 days)",
+   "status": "pass",
+   "days": 90,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 2.0,
+   "max_diff_pct": 0.1678,
+   "worst_day": {
+    "date": "2026-10-31",
+    "a": 8.549,
+    "b": 8.563369347198936
+   },
+   "mean_abs_diff_pct": 0.0446,
+   "first_over": []
+  },
+  {
+   "id": "price_kraken",
+   "name": "AVAX daily close: Coinbase vs Kraken (last 90 days)",
+   "status": "pass",
+   "days": 90,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 2.0,
+   "max_diff_pct": 0.1937,
+   "worst_day": {
+    "date": "2026-12-06",
+    "a": 5.668,
+    "b": 5.679
+   },
+   "mean_abs_diff_pct": 0.0442,
+   "first_over": []
+  },
+  {
+   "id": "tx_routescan",
+   "name": "Daily transactions: Builder Hub vs Routescan (last 30 days)",
+   "status": "pass",
+   "days": 30,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 1.0,
+   "max_diff_pct": 0.6286,
+   "worst_day": {
+    "date": "2026-11-29",
+    "a": 223987.0,
+    "b": 225404.0
+   },
+   "mean_abs_diff_pct": 0.2109,
+   "first_over": []
+  },
+  {
+   "id": "burn_hub",
+   "name": "Daily C-Chain fees: burn address delta (RPC) vs Builder Hub feesPaid (last 30 days)",
+   "status": "pass",
+   "days": 30,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 1.0,
+   "max_diff_pct": 0.5769,
+   "worst_day": {
+    "date": "2026-12-04",
+    "a": 19819.81788809655,
+    "b": 19934.82033273585
+   },
+   "mean_abs_diff_pct": 0.206,
+   "first_over": []
+  },
+  {
+   "id": "burn_routescan",
+   "name": "Daily C-Chain fees: burn address delta (RPC) vs Routescan (last 30 days)",
+   "status": "pass",
+   "days": 30,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 1.0,
+   "max_diff_pct": 0.5535,
+   "worst_day": {
+    "date": "2026-11-29",
+    "a": 1025.8248988174614,
+    "b": 1031.5346328453472
+   },
+   "mean_abs_diff_pct": 0.2174,
+   "first_over": []
+  },
+  {
+   "id": "tx_routescan_all",
+   "name": "Daily transactions: Builder Hub vs Routescan (full history, info)",
+   "status": "warn",
+   "days": 2253,
+   "missing_days": 0,
+   "days_over_tolerance": 316,
+   "tolerance_pct": 1.0,
+   "max_diff_pct": 70.0,
+   "worst_day": {
+    "date": "2020-10-16",
+    "a": 3.0,
+    "b": 10.0
+   },
+   "mean_abs_diff_pct": 1.3045,
+   "first_over": [
+    {
+     "date": "2020-09-23",
+     "a": 3.0,
+     "b": 5.0,
+     "diff_pct": 40.0
+    },
+    {
+     "date": "2020-09-24",
+     "a": 1.0,
+     "b": 2.0,
+     "diff_pct": 50.0
+    },
+    {
+     "date": "2020-09-25",
+     "a": 6.0,
+     "b": 10.0,
+     "diff_pct": 40.0
+    },
+    {
+     "date": "2020-09-27",
+     "a": 1.0,
+     "b": 2.0,
+     "diff_pct": 50.0
+    },
+    {
+     "date": "2020-09-29",
+     "a": 14.0,
+     "b": 17.0,
+     "diff_pct": 17.647
+    },
+    {
+     "date": "2020-09-30",
+     "a": 31.0,
+     "b": 36.0,
+     "diff_pct": 13.889
+    },
+    {
+     "date": "2020-10-01",
+     "a": 113.0,
+     "b": 117.0,
+     "diff_pct": 3.419
+    },
+    {
+     "date": "2020-10-02",
+     "a": 7.0,
+     "b": 10.0,
+     "diff_pct": 30.0
+    },
+    {
+     "date": "2020-10-07",
+     "a": 25.0,
+     "b": 26.0,
+     "diff_pct": 3.846
+    },
+    {
+     "date": "2020-10-11",
+     "a": 2.0,
+     "b": 3.0,
+     "diff_pct": 33.333
+    }
+   ]
+  },
+  {
+   "id": "burn_hub_all",
+   "name": "Daily C-Chain fees: RPC vs Builder Hub (full history, info)",
+   "status": "pass",
+   "days": 2211,
+   "missing_days": 0,
+   "days_over_tolerance": 0,
+   "tolerance_pct": 1.0,
+   "max_diff_pct": 0.5769,
+   "worst_day": {
+    "date": "2026-12-04",
+    "a": 19819.81788809655,
+    "b": 19934.82033273585
+   },
+   "mean_abs_diff_pct": 0.0074,
+   "first_over": []
+  },
+  {
+   "id": "tx_cumulative",
+   "name": "Sum of daily transactions (last 365 days) vs change in Builder Hub cumulativeTxCount",
+   "status": "pass",
+   "a": 710828210.0,
+   "b": 710828210.0,
+   "diff_pct": 0.0,
+   "tolerance_pct": 0.1
+  },
+  {
+   "id": "blocks_head",
+   "name": "Blocks counted from day boundaries vs block height difference",
+   "status": "pass",
+   "a": 103499425,
+   "b": 103499425,
+   "diff_pct": 0.0,
+   "tolerance_pct": 0.0
+  },
+  {
+   "id": "tx_jumps",
+   "name": "tx: day-over-day moves above 10x",
+   "status": "warn",
+   "detail": "55 total, recent=[], first=[('2020-09-26', 6.0, 0.0), ('2020-09-27', 0.0, 1.0), ('2020-09-29', 1.0, 14.0)]"
+  },
+  {
+   "id": "active_addresses_jumps",
+   "name": "active_addresses: day-over-day moves above 10x",
+   "status": "warn",
+   "detail": "3 total, recent=[], first=[('2021-01-25', 9.0, 283.0), ('2022-11-27', 38077.0, 1237616.0), ('2022-11-29', 1203153.0, 59642.0)]"
+  },
+  {
+   "id": "burn_c_jumps",
+   "name": "burn_c: day-over-day moves above 10x",
+   "status": "warn",
+   "detail": "35 total, recent=[], first=[('2020-11-12', 0.437307, 4.869341), ('2020-11-14', 2.97027544, 0.17748375), ('2020-11-26', 0.0, 1.85946288)]"
+  },
+  {
+   "id": "gas_used_jumps",
+   "name": "gas_used: day-over-day moves above 10x",
+   "status": "warn",
+   "detail": "39 total, recent=[], first=[('2020-09-25', 21000.0, 3511500.0), ('2020-09-30', 1626227.0, 28139201.0), ('2020-10-02', 172652124.0, 2377205.0)]"
+  },
+  {
+   "id": "hub_cum_cchain",
+   "name": "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
+   "status": "pass",
+   "a": 5156110.021276608,
+   "b": 5158005.958669895,
+   "diff_pct": 0.0368,
+   "tolerance_pct": 1.0
+  },
+  {
+   "id": "stake_total",
+   "name": "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
+   "status": "pass",
+   "a": 227270072.32284117,
+   "b": 227201332.22597378,
+   "diff_pct": 0.0302,
+   "tolerance_pct": 1.0
+  },
+  {
+   "id": "stake_delegated",
+   "name": "Delegated stake: Builder Hub vs P-Chain (live)",
+   "status": "pass",
+   "a": 39692492.16639086,
+   "b": 39665709.61269537,
+   "diff_pct": 0.0675,
+   "tolerance_pct": 1.0
+  },
+  {
+   "id": "validators",
+   "name": "Validator count: Builder Hub vs P-Chain (live)",
+   "status": "pass",
+   "a": 608.0,
+   "b": 611,
+   "diff_pct": 0.491,
+   "tolerance_pct": 2.0
+  },
+  {
+   "id": "delegations",
+   "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
+   "status": "pass",
+   "a": 46861.0,
+   "b": 46134,
+   "diff_pct": 1.5514,
+   "tolerance_pct": 5.0
+  },
+  {
+   "id": "l1_conversion_dates",
+   "name": "Every L1 has a conversion date",
+   "status": "pass",
+   "a": 356,
+   "b": 356,
+   "diff_pct": 0.0,
+   "tolerance_pct": 0.0
+  },
+  {
+   "id": "tvl_now",
+   "name": "TVL: DefiLlama last complete day vs DefiLlama live (same provider, consistency, info)",
+   "status": "pass",
+   "a": 411310456.0,
+   "b": 422137966.62118703,
+   "diff_pct": 2.5649,
+   "tolerance_pct": 10.0
+  },
+  {
+   "id": "dex_breakdown",
+   "name": "DEX volume: sum of protocol breakdown vs total (last day)",
+   "status": "pass",
+   "a": 43875371.57,
+   "b": 43875371.57,
+   "diff_pct": 0.0,
+   "tolerance_pct": 1.0
+  },
+  {
+   "id": "stables_snapshot",
+   "name": "Stablecoins: sum of per-asset supply vs DefiLlama chain total (info)",
+   "status": "pass",
+   "a": 949106041.1732287,
+   "b": 932637011.0,
+   "diff_pct": 1.7352,
+   "tolerance_pct": 5.0
+  },
+  {
+   "id": "usdc_onchain",
+   "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
+   "status": "pass",
+   "a": 245561949.68025982,
+   "b": 231093413.404392,
+   "diff_pct": 5.892,
+   "tolerance_pct": 10.0
+  },
+  {
+   "id": "tvl_nonneg",
+   "name": "tvl: no negative values",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "id": "dex_nonneg",
+   "name": "dex: no negative values",
+   "status": "pass",
+   "detail": "[]"
+  },
+  {
+   "id": "stables_nonneg",
+   "name": "stables: no negative values",
+   "status": "pass",
+   "detail": "[]"
+  }
+ ]
+}
