@@ -12,7 +12,7 @@ import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 
-from ..net import FetchError, rpc
+from ..net import FetchError, http_json, rpc
 from ..series import add_days, day_range, day_start_ts
 from ..units import hex_to_int
 
@@ -57,6 +57,18 @@ class CChain:
         return hex_to_int(rpc(self.url, "eth_getBalance", [addr, hex(block)]))
 
 
+RS_BLOCK = "https://api.routescan.io/v2/network/mainnet/evm/43114/etherscan/api?module=block&action=getblocknobytime&closest=after&timestamp="
+
+
+def routescan_hint(ts):
+    """Routescan's block for a timestamp. Used only as a guess; the caller verifies it on the RPC."""
+    try:
+        j = http_json(RS_BLOCK + str(ts), tries=2, timeout=20)
+        return int(j["result"]) if j.get("status") == "1" else None
+    except Exception:  # noqa: BLE001 - a missing hint just means a full search
+        return None
+
+
 def update_boundaries(cache_path, first_day, last_needed_day, workers=3, log=print):
     """Ensure the cache holds boundaries for every day in [first_day, last_needed_day]. Idempotent."""
     cache = {}
@@ -97,7 +109,13 @@ def update_boundaries(cache_path, first_day, last_needed_day, workers=3, log=pri
         cc = CChain()
         cc._ts = c._ts  # shared cache of block timestamps (dict ops are thread-safe in CPython)
         t, lo, hi = bracket(d)
-        b = cc.first_block_at_or_after(t, lo, hi)
+        b = None
+        h = routescan_hint(t)
+        # The hint is only accepted if the RPC confirms it: ts(h-1) < t <= ts(h). Otherwise search.
+        if h and h > 1 and cc.ts(h - 1) < t <= cc.ts(h):
+            b = h
+        if b is None:
+            b = cc.first_block_at_or_after(t, lo, hi)
         try:
             bal = str(cc.balance(b - 1))
         except FetchError as e:
