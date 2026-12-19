@@ -1,0 +1,72 @@
+# Avalanche Monitor
+
+Daily Avalanche network data: C-Chain activity, AVAX burned, staking, Avalanche L1s, DeFi and AVAX price.
+
+Live: https://ali3n110.github.io/avalanche-monitor/
+
+Every number on the page comes from a script in this repo. Headline metrics are cross-checked against a second, independent source on every run. If a hard check fails, nothing is published and the page keeps the last data that passed.
+
+## How it works
+
+```
+GitHub Action (04:37 UTC daily)
+  -> scripts/build_data.py
+       fetch every source (retries, backoff, timeouts)
+       derive series, cut at the last complete UTC day
+       validate (cross-checks, gaps, negatives, 10x jumps, reconciliations)
+       pass: write data/*.json atomically
+       fail: keep data/ as it was, write data/health.json + data/validation_failed.json
+  -> commit data/
+GitHub Pages serves index.html + data/ (static, no backend, no keys in the browser)
+```
+
+Python standard library only. One front-end dependency: [uPlot](https://github.com/leeoniya/uPlot) (MIT), vendored in `assets/`.
+
+## Sources
+
+| Data | Source | Second source used for checks |
+|---|---|---|
+| C-Chain transactions, addresses, contracts, gas | Avalanche Builder Hub `chain-stats/43114` | Routescan daily tx (transactions) |
+| C-Chain AVAX burned, blocks per day | C-Chain public RPC: burn address balance and block timestamps at each UTC midnight | Builder Hub `feesPaid`, Routescan daily fees |
+| P-Chain, X-Chain and L1 validator fees, staking rewards | Builder Hub | none (single source, labelled) |
+| Validators, delegations, stake (history) | Builder Hub `primary-network-stats` | P-Chain RPC `getCurrentValidators`, `getTotalStake` (latest day) |
+| Stake concentration, auto-renew, expiries | P-Chain RPC live snapshot | none |
+| L1 conversions, L1 validators | Avalanche Data API (Glacier) | none |
+| TVL, DEX volume, stablecoins, protocols | DefiLlama | on-chain USDC totalSupply (info only) |
+| Top pools | GeckoTerminal | none |
+| AVAX-USD | Coinbase daily candles | CoinGecko, Kraken |
+| Upgrade markers | avalanchego `upgrade/upgrade.go` (mainnet activation times) | none |
+
+All sources work without an API key. `AVAX_DATA_API_KEY` (Avalanche Data API) is optional and only raises rate limits; if it is missing or expired the pipeline runs keyless.
+
+## Rules the pipeline enforces
+
+- UTC days. The current day is excluded everywhere until it ends.
+- Units converted with integer arithmetic: nAVAX (1e9) on the P-Chain, wei (1e18) on the C-Chain, token decimals per contract.
+- Weekly values use complete ISO weeks only. Flows are summed; daily distinct-address counts are averaged, never summed.
+- Hard checks (fail the build): cross-source differences above tolerance, missing days, negative values, a 10x day-over-day move in the last 30 days, totals that do not reconcile.
+- Soft checks (logged): known definition gaps between providers.
+
+Tolerances and every comparison are in `data/validation.json` after each run.
+
+## Run locally
+
+```
+python -m unittest discover -s tests -v
+python scripts/backfill_cchain.py --from 2020-09-23     # first run only, about an hour
+python scripts/build_data.py
+python -m http.server 8000                              # open http://localhost:8000
+```
+
+## Known limitations
+
+- Builder Hub's P-Chain, X-Chain and L1 fee series and its rewards series update about a month late. Charts that use them say how far they run.
+- Builder Hub has no C-Chain values for 25 days in 2020 and 2021. Transactions for those days come from Routescan and are listed in `data/cchain.json` (`tx_filled_days`). Other Builder Hub series stay empty on those days.
+- The public C-Chain node keeps no state before about block 1,000 (December 2020), so burn for the first days of the chain is not shown.
+- Delegation counts from Builder Hub (end of day) and the live P-Chain read can differ by several percent because delegations end continuously. Stake amounts are compared instead.
+- DefiLlama circulating stablecoin supply excludes issuer-held tokens, so it is lower than on-chain totalSupply for some tokens.
+- Most active L1s come from Builder Hub, which indexes activity for only some chains.
+
+## License
+
+MIT. Not affiliated with Ava Labs or the Avalanche Foundation. Not financial advice.

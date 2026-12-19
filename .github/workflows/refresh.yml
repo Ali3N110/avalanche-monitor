@@ -1,0 +1,56 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "37 4 * * *"   # 04:37 UTC daily, after Builder Hub's daily rollup
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build and validate data
+        id: build
+        env:
+          AVAX_DATA_API_KEY: ${{ secrets.AVAX_DATA_API_KEY }}   # optional; pipeline runs keyless without it
+        run: |
+          set +e
+          python scripts/build_data.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Commit data (health is committed even when validation fails)
+        run: |
+          git config user.name "avalanche-monitor-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data: refresh $(date -u +%Y-%m-%d) (exit ${{ steps.build.outputs.code }})"
+            git push
+          fi
+
+      - name: Fail the run if validation failed
+        if: steps.build.outputs.code != '0'
+        run: |
+          echo "::error::Build exited with ${{ steps.build.outputs.code }}. Last good data kept. See data/health.json and data/validation_failed.json."
+          exit 1
