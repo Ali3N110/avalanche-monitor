@@ -281,7 +281,7 @@
    "name": "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
    "status": "pass",
    "a": 5156110.021276608,
-   "b": 5158005.958669895,
+   "b": 5158005.965745429,
    "diff_pct": 0.0368,
    "tolerance_pct": 1.0
   },
@@ -290,8 +290,8 @@
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
    "status": "pass",
    "a": 227270072.32284117,
-   "b": 227201332.22597378,
-   "diff_pct": 0.0302,
+   "b": 227118583.7728592,
+   "diff_pct": 0.0667,
    "tolerance_pct": 1.0
   },
   {
@@ -299,8 +299,8 @@
    "name": "Delegated stake: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 39692492.16639086,
-   "b": 39665709.61269537,
-   "diff_pct": 0.0675,
+   "b": 39508919.49738243,
+   "diff_pct": 0.4625,
    "tolerance_pct": 1.0
   },
   {
@@ -308,8 +308,8 @@
    "name": "Validator count: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 608.0,
-   "b": 611,
-   "diff_pct": 0.491,
+   "b": 613,
+   "diff_pct": 0.8157,
    "tolerance_pct": 2.0
   },
   {
@@ -317,8 +317,8 @@
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
    "a": 46861.0,
-   "b": 46134,
-   "diff_pct": 1.5514,
+   "b": 45827,
+   "diff_pct": 2.2065,
    "tolerance_pct": 5.0
   },
   {
@@ -335,8 +335,8 @@
    "name": "TVL: DefiLlama last complete day vs DefiLlama live (same provider, consistency, info)",
    "status": "pass",
    "a": 411310456.0,
-   "b": 422137966.62118703,
-   "diff_pct": 2.5649,
+   "b": 419425266.27098876,
+   "diff_pct": 1.9347,
    "tolerance_pct": 10.0
   },
   {
@@ -352,18 +352,18 @@
    "id": "stables_snapshot",
    "name": "Stablecoins: sum of per-asset supply vs DefiLlama chain total (info)",
    "status": "pass",
-   "a": 949106041.1732287,
+   "a": 962268663.2021275,
    "b": 932637011.0,
-   "diff_pct": 1.7352,
+   "diff_pct": 3.0794,
    "tolerance_pct": 5.0
   },
   {
    "id": "usdc_onchain",
    "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
    "status": "pass",
-   "a": 245561949.68025982,
-   "b": 231093413.404392,
-   "diff_pct": 5.892,
+   "a": 243696421.46254638,
+   "b": 230061253.532316,
+   "diff_pct": 5.5951,
    "tolerance_pct": 10.0
   },
   {
