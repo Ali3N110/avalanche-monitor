@@ -4,6 +4,8 @@
   const D = {};                 // loaded data files
   const charts = new Map();     // id -> {u, el, spec}
   const S = { range: 365, grain: 'd', markers: true };
+  const Q = new URLSearchParams(location.search);
+  const EAGER = Q.get('render') === 'all';   // test mode: draw every chart at once, no lazy loading
   const $ = (s, r = document) => r.querySelector(s);
   const DAY = 86400;
 
@@ -103,7 +105,7 @@
     l1_cum: { file: 'l1', title: 'Subnets converted to L1s', unit: 'count', series: [{ k: 'l1s_cumulative', label: 'L1s, all time', agg: 'last' }, { k: 'conversions', label: 'Converted that day', agg: 'sum', bars: true }],
       m: M('Subnets converted to sovereign L1s with ConvertSubnetToL1Tx (ACP-77, since Etna), by the UTC day of the conversion transaction.', SRC.glacier, 'Counts conversions, not activity: many L1s have no funded validator.') },
     l1_fees: { file: 'l1', path: 'fees_daily', title: 'L1 validator fees burned', unit: 'avax', type: 'bar', series: [{ k: 'l1_validator_fees', label: 'AVAX', agg: 'sum' }],
-      m: M('Continuous fee paid by L1 validators to the P-Chain, which is burned.', SRC.hub + ' (validatorFeesDaily).', 'Updated about a month late by Builder Hub.') },
+      m: M('Continuous fee paid by L1 validators to the P-Chain, which is burned.', SRC.hub + ' (validatorFeesDaily).', 'Updated about a month late by Builder Hub, so the chart ends at its last day (shown in the subtitle).'), endKey: 'fees_last' },
 
     tvl: { file: 'defi', path: 'tvl', title: 'DeFi TVL', unit: 'usd', series: [{ k: 'tvl', label: 'TVL', agg: 'last' }],
       m: M('Total value locked in DeFi protocols on Avalanche, as DefiLlama counts it (excludes liquid staking and double counted lending by default).', SRC.llama + '/v2/historicalChainTvl/Avalanche', 'Single source. Moves with token prices as well as deposits.') },
@@ -143,7 +145,15 @@
     }).then(j => (D[name] = j));
     return cache[name];
   }
-  function cols(spec) { const f = D[spec.file]; return spec.path ? f[spec.path] : f; }
+  // Column access fails loudly with the missing name instead of a vague TypeError.
+  function cols(spec) {
+    const f = D[spec.file], c = spec.path ? f && f[spec.path] : f;
+    if (!c || !c.dates) throw new Error(`${spec.file}.json has no ${spec.path || 'dates'} block`);
+    return new Proxy(c, { get: (t, k) => {
+      if (typeof k === 'string' && !(k in t)) throw new Error(`column '${k}' missing in ${spec.file}.json${spec.path ? ' / ' + spec.path : ''}`);
+      return t[k];
+    } });
+  }
   function seriesOf(spec) {
     if (!spec.auto) return spec.series;
     return Object.keys(cols(spec)).filter(k => k !== 'dates').map(k => ({ k, label: k, agg: 'sum' }));
@@ -317,8 +327,16 @@
   function pump() {
     if (!queue.length) { pumping = false; return; }
     pumping = true;
-    try { render(queue.shift()); } catch (e) { console.error(e); }
-    (window.requestIdleCallback || (f => setTimeout(f, 16)))(pump);
+    const id = queue.shift();
+    try { render(id); } catch (e) { fail(id, e); }
+    if (window.requestIdleCallback) requestIdleCallback(pump, { timeout: 120 }); else setTimeout(pump, 16);
+  }
+  // A chart that cannot be drawn says so in its card; the others keep drawing.
+  function fail(id, e) {
+    console.error('chart ' + id + ':', e);
+    const r = charts.get(id); if (!r) return;
+    if (r.u) { try { r.u.destroy(); } catch (_) { /* ignore */ } r.u = null; }
+    r.plotEl.innerHTML = '<p class="err chart-error">This chart could not be drawn. The other charts are not affected.</p>';
   }
   function enqueue(id) { if (!queue.includes(id)) queue.push(id); if (!pumping) pump(); }
   const cardIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
@@ -328,9 +346,9 @@
     charts.get(id).seen = true;
     enqueue(id);
   }), { rootMargin: '200px 0px' }) : null;
-  function lazyRender(id) { const r = charts.get(id); if (cardIO) cardIO.observe(r.card); else render(id); }
+  function lazyRender(id) { const r = charts.get(id); if (cardIO && !EAGER) cardIO.observe(r.card); else { r.seen = true; enqueue(id); } }
 
-  function renderAll() { for (const [id, r] of charts) if (D[r.spec.file] && (r.seen || !cardIO)) enqueue(id); }
+  function renderAll() { for (const [id, r] of charts) if (D[r.spec.file] && (r.seen || !cardIO || EAGER)) enqueue(id); }
 
   // ------------------------------------------------------------------ sections
   function initSection(sec) {
@@ -345,7 +363,7 @@
         extras(sec.id);
       }).catch(e => { sec.insertAdjacentHTML('beforeend', `<p class="err">Could not load data: ${e.message}</p>`); });
     };
-    if ('IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window && !EAGER) {
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { go(); io.disconnect(); } }, { rootMargin: '400px 0px' });
       io.observe(sec);
     } else go();
@@ -463,6 +481,8 @@
 
   function init() {
     restore();
+    if (Q.has('grain')) S.grain = Q.get('grain') === 'w' ? 'w' : 'd';
+    if (Q.has('range')) S.range = Number(Q.get('range')) || 0;
     seg('range', 'range', Number); seg('grain', 'grain', String);
     const mk = $('#markers'); mk.checked = S.markers; mk.addEventListener('change', () => { S.markers = mk.checked; save(); renderAll(); });
     theme();

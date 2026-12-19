@@ -147,7 +147,7 @@ def build(now=None):
     rep.reconcile("hub_cum_cchain", "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
                   burn_c_cum.get(hub_burn_last), H("cumulativeCChainFees").get(hub_burn_last), tol_pct=1.0, hard=False)
     out["burn"] = S.to_columns({"c_chain": burn_c, "c_chain_usd": fees_usd, "c_chain_cum": burn_c_cum,
-                                "fee_per_tx": fee_per_tx, "p_chain": pf, "x_chain": xf, "l1_validator_fees": vf,
+                                "fee_per_tx": fee_per_tx, "tx": {d: tx[d] for d in burn_c if d in tx}, "p_chain": pf, "x_chain": xf, "l1_validator_fees": vf,
                                 "rewards": rewards, "net_emissions": net}, bdays)
     out["burn"]["hub_burn_last"] = hub_burn_last
     out["burn"]["all_time"] = {"c_chain": cum_c_now, "c_chain_through": lcd,
@@ -200,6 +200,7 @@ def build(now=None):
                         "active_addresses": c.get("activeAddresses"), "validators": c.get("validatorCount")} for c in top],
         "top_chains_coverage": ov.get("coverage"),
         "fees_daily": S.to_columns({"l1_validator_fees": vf}, S.day_range(min(vf), lcd)),
+        "fees_last": max(vf),
     }
     rep.reconcile("l1_conversion_dates", "Every L1 has a conversion date", len(l1list),
                   sum(1 for r in l1list if r["converted"]), tol_pct=0.0)
@@ -235,7 +236,7 @@ def build(now=None):
     tdays = S.day_range(min(tvl), lcd)
     out["defi"] = {
         "tvl": S.to_columns({"tvl": tvl}, tdays),
-        "dex": S.to_columns({"volume": dex, "share_pct": share}, ddays),
+        "dex": S.to_columns({"volume": dex, "all_chains": {d: dex_all[d] for d in dex if d in dex_all}, "share_pct": share}, ddays),
         "dex_by_protocol": S.to_columns(by_cols, ddays),
         "stables": S.to_columns({"supply": stab}, S.day_range(min(stab), lcd)),
         "stables_now": stab_now[:15],
