@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avalanche Monitor: C-Chain, burn, staking, L1s and DeFi data</title>
+<meta name="description" content="Daily Avalanche network data: C-Chain activity, AVAX burned, staking, Avalanche L1s, DeFi and stablecoins. Every number is cross-checked against a second source and reproducible from open scripts.">
+<meta name="theme-color" content="#0f1216">
+<link rel="canonical" href="https://ali3n110.github.io/avalanche-monitor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Avalanche Monitor">
+<meta property="og:description" content="C-Chain activity, AVAX burned, staking, L1s and DeFi. Daily, UTC, cross-checked.">
+<meta property="og:url" content="https://ali3n110.github.io/avalanche-monitor/">
+<meta property="og:image" content="https://ali3n110.github.io/avalanche-monitor/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@0x_Ali3N">
+<meta name="twitter:title" content="Avalanche Monitor">
+<meta name="twitter:description" content="C-Chain activity, AVAX burned, staking, L1s and DeFi. Daily, UTC, cross-checked.">
+<meta name="twitter:image" content="https://ali3n110.github.io/avalanche-monitor/assets/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="data/kpis.json" as="fetch" crossorigin>
+<link rel="preload" href="data/meta.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/uPlot.min.css" media="print" onload="this.media='all'">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#overview" aria-label="Avalanche Monitor, back to top">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h6.2L12 14l3.3 6h6.2z" fill="currentColor"/></svg>
+      <span>Avalanche Monitor</span>
+    </a>
+    <div class="status">
+      <span id="health" class="pill" role="status">Loading data</span>
+      <span class="updated">Data through <time id="through">...</time> UTC</span>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch to light theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="wrap nav" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#activity">C-Chain</a><a href="#burn">Fees and burn</a><a href="#staking">Staking</a><a href="#l1s">L1s</a><a href="#defi">DeFi</a><a href="#market">Price</a><a href="#method">Methodology</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+  <section id="overview" aria-labelledby="h-overview">
+    <h1 id="h-overview" class="sr-only">Overview</h1>
+    <p class="lede">Daily Avalanche network data. All times UTC. The current day is excluded until it ends. Changes compare the last 30 days with the 30 days before, unless a card says otherwise.</p>
+    <div id="kpis" class="kpis" aria-live="polite"></div>
+  </section>
+
+  <div class="controls" role="group" aria-label="Chart controls">
+    <div class="seg" role="radiogroup" aria-label="Time range" id="range">
+      <button type="button" role="radio" data-v="7">7D</button><button type="button" role="radio" data-v="30">30D</button><button type="button" role="radio" data-v="90">90D</button><button type="button" role="radio" data-v="365">1Y</button><button type="button" role="radio" data-v="0">All</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Grain" id="grain">
+      <button type="button" role="radio" data-v="d">Daily</button><button type="button" role="radio" data-v="w">Weekly</button>
+    </div>
+    <label class="check"><input type="checkbox" id="markers" checked> Upgrade markers</label>
+  </div>
+
+  <section id="activity" class="sec" data-files="cchain" aria-labelledby="h-activity">
+    <h2 id="h-activity">C-Chain activity <a class="anchor" href="#activity" aria-label="Link to C-Chain activity">#</a></h2>
+    <div class="grid" data-charts="tx,tps,active,new_addresses,contracts,cum_contracts,gas_used,gas_price,blocks,block_interval"></div>
+  </section>
+
+  <section id="burn" class="sec" data-files="burn" aria-labelledby="h-burn">
+    <h2 id="h-burn">Fees and burn <a class="anchor" href="#burn" aria-label="Link to Fees and burn">#</a></h2>
+    <div class="grid" data-charts="burn_c,burn_usd,burn_cum,fee_per_tx,burn_by_chain,net_emissions"></div>
+  </section>
+
+  <section id="staking" class="sec" data-files="staking" aria-labelledby="h-staking">
+    <h2 id="h-staking">Staking <a class="anchor" href="#staking" aria-label="Link to Staking">#</a></h2>
+    <div id="staking-snap" class="facts"></div>
+    <div class="grid" data-charts="stake,validators,delegations"></div>
+  </section>
+
+  <section id="l1s" class="sec" data-files="l1" aria-labelledby="h-l1s">
+    <h2 id="h-l1s">Avalanche L1s <a class="anchor" href="#l1s" aria-label="Link to Avalanche L1s">#</a></h2>
+    <div id="l1-facts" class="facts"></div>
+    <div class="grid" data-charts="l1_cum,l1_fees"></div>
+    <div id="l1-table"></div>
+  </section>
+
+  <section id="defi" class="sec" data-files="defi" aria-labelledby="h-defi">
+    <h2 id="h-defi">DeFi <a class="anchor" href="#defi" aria-label="Link to DeFi">#</a></h2>
+    <div class="grid" data-charts="tvl,dex,dex_share,dex_by,stables"></div>
+    <div class="tables" id="defi-tables"></div>
+  </section>
+
+  <section id="market" class="sec" data-files="market" aria-labelledby="h-market">
+    <h2 id="h-market">AVAX price <a class="anchor" href="#market" aria-label="Link to AVAX price">#</a></h2>
+    <div class="grid" data-charts="price"></div>
+  </section>
+
+  <section id="method" class="sec" aria-labelledby="h-method">
+    <h2 id="h-method">Methodology and data health <a class="anchor" href="#method" aria-label="Link to Methodology">#</a></h2>
+    <div class="prose">
+      <p>A scheduled job fetches every source once a day, derives the series, and runs the checks below. If any hard check fails, nothing is published and the page keeps the last data that passed. Each chart has its own method note.</p>
+      <ul>
+        <li>Days are UTC days. A day appears only after it ends.</li>
+        <li>Weekly view uses ISO weeks (Monday to Sunday) and shows complete weeks only. Flows are summed, daily counts of distinct addresses are averaged (summing them would count the same address more than once), levels use the week's last day.</li>
+        <li>AVAX amounts are converted from nAVAX (P-Chain, 1e9) and wei (C-Chain, 1e18) with integer arithmetic. USD values use the Coinbase AVAX-USD daily close of the same UTC day.</li>
+        <li>Upgrade markers come from the mainnet activation times in avalanchego's source (upgrade/upgrade.go).</li>
+      </ul>
+      <p>Code and data: <a href="https://github.com/Ali3N110/avalanche-monitor">github.com/Ali3N110/avalanche-monitor</a>. Built by <a href="https://x.com/0x_Ali3N">Ali3N</a>. Not affiliated with Ava Labs or the Avalanche Foundation. Not financial advice.</p>
+    </div>
+    <div id="checks"></div>
+  </section>
+</main>
+<footer class="wrap foot">Sources: Avalanche Builder Hub, Avalanche public RPC (C-Chain and P-Chain), Avalanche Data API, Routescan, DefiLlama, GeckoTerminal, Coinbase, CoinGecko, Kraken.</footer>
+<script src="assets/uPlot.iife.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
