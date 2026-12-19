@@ -290,8 +290,8 @@
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
    "status": "pass",
    "a": 227270072.32284117,
-   "b": 227118583.7728592,
-   "diff_pct": 0.0667,
+   "b": 227144223.72163668,
+   "diff_pct": 0.0554,
    "tolerance_pct": 1.0
   },
   {
@@ -299,8 +299,8 @@
    "name": "Delegated stake: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 39692492.16639086,
-   "b": 39508919.49738243,
-   "diff_pct": 0.4625,
+   "b": 39534559.446159944,
+   "diff_pct": 0.3979,
    "tolerance_pct": 1.0
   },
   {
@@ -317,8 +317,8 @@
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
    "a": 46861.0,
-   "b": 45827,
-   "diff_pct": 2.2065,
+   "b": 45829,
+   "diff_pct": 2.2023,
    "tolerance_pct": 5.0
   },
   {
@@ -362,7 +362,7 @@
    "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
    "status": "pass",
    "a": 243696421.46254638,
-   "b": 230061253.532316,
+   "b": 230061256.502316,
    "diff_pct": 5.5951,
    "tolerance_pct": 10.0
   },
