@@ -281,7 +281,7 @@
    "name": "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
    "status": "pass",
    "a": 5156110.021276608,
-   "b": 5158005.966452919,
+   "b": 5158005.965745429,
    "diff_pct": 0.0368,
    "tolerance_pct": 1.0
   },
@@ -290,8 +290,8 @@
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
    "status": "pass",
    "a": 227270072.32284117,
-   "b": 227155555.49221885,
-   "diff_pct": 0.0504,
+   "b": 227155303.4829263,
+   "diff_pct": 0.0505,
    "tolerance_pct": 1.0
   },
   {
@@ -299,8 +299,8 @@
    "name": "Delegated stake: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 39692492.16639086,
-   "b": 39545891.21674209,
-   "diff_pct": 0.3693,
+   "b": 39545639.20744957,
+   "diff_pct": 0.37,
    "tolerance_pct": 1.0
   },
   {
@@ -317,8 +317,8 @@
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
    "a": 46861.0,
-   "b": 45835,
-   "diff_pct": 2.1895,
+   "b": 45834,
+   "diff_pct": 2.1916,
    "tolerance_pct": 5.0
   },
   {
