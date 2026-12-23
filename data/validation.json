@@ -1,7 +1,7 @@
 {
  "last_complete_day": "2026-12-22",
  "summary": {
-  "pass": 28,
+  "pass": 29,
   "warn": 6,
   "fail": 0
  },
@@ -286,12 +286,21 @@
    "tolerance_pct": 1.0
   },
   {
+   "id": "stake_list",
+   "name": "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
+   "status": "pass",
+   "a": 227883594.6926958,
+   "b": 227883594.6926958,
+   "diff_pct": 0.0,
+   "tolerance_pct": 0.0
+  },
+  {
    "id": "stake_total",
-   "name": "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
+   "name": "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live)",
    "status": "pass",
    "a": 228992914.58642268,
-   "b": 227308773.89943242,
-   "diff_pct": 0.7355,
+   "b": 227883594.6926958,
+   "diff_pct": 0.4844,
    "tolerance_pct": 1.0
   },
   {
@@ -299,8 +308,8 @@
    "name": "Delegated stake: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 38633225.933949955,
-   "b": 38749691.132936984,
-   "diff_pct": 0.3006,
+   "b": 38752965.159574285,
+   "diff_pct": 0.309,
    "tolerance_pct": 1.0
   },
   {
@@ -308,8 +317,8 @@
    "name": "Validator count: Builder Hub vs P-Chain (live)",
    "status": "pass",
    "a": 621.0,
-   "b": 615,
-   "diff_pct": 0.9662,
+   "b": 616,
+   "diff_pct": 0.8052,
    "tolerance_pct": 2.0
   },
   {
@@ -317,8 +326,8 @@
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
    "a": 42570.0,
-   "b": 42008,
-   "diff_pct": 1.3202,
+   "b": 41909,
+   "diff_pct": 1.5527,
    "tolerance_pct": 5.0
   },
   {
@@ -335,8 +344,8 @@
    "name": "TVL: DefiLlama last complete day vs DefiLlama live (same provider, consistency, info)",
    "status": "pass",
    "a": 402223921.0,
-   "b": 410785030.1353087,
-   "diff_pct": 2.0841,
+   "b": 409281247.6299259,
+   "diff_pct": 1.7243,
    "tolerance_pct": 10.0
   },
   {
@@ -352,18 +361,18 @@
    "id": "stables_snapshot",
    "name": "Stablecoins: sum of per-asset supply vs DefiLlama chain total (info)",
    "status": "warn",
-   "a": 1094979749.5837848,
+   "a": 1096840499.2509003,
    "b": 952593814.0,
-   "diff_pct": 13.0035,
+   "diff_pct": 13.1511,
    "tolerance_pct": 5.0
   },
   {
    "id": "usdc_onchain",
    "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
    "status": "pass",
-   "a": 233338321.9846326,
-   "b": 218101405.32397,
-   "diff_pct": 6.53,
+   "a": 231000804.2348625,
+   "b": 218032945.237316,
+   "diff_pct": 5.6138,
    "tolerance_pct": 10.0
   },
   {
