@@ -166,7 +166,10 @@ def build(now=None):
                                    "delegated_stake": dstake,
                                    "total_stake": {d: vstake[d] + dstake[d] for d in vstake if d in dstake}}, sdays)
     hub_total = vstake[lcd] + dstake[lcd]
-    rep.reconcile("stake_total", "Total stake: Builder Hub (end of last day) vs P-Chain getTotalStake (live)",
+    # Exact match expected. A gap up to pchain.STAKE_TOL_PCT is a warning; a larger one already stopped the build.
+    rep.reconcile("stake_list", "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
+                  snap["total_stake"], snap["total_stake_reported"], tol_pct=0.0, hard=False)
+    rep.reconcile("stake_total", "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live)",
                   hub_total, snap["total_stake"], tol_pct=1.0)
     rep.reconcile("stake_delegated", "Delegated stake: Builder Hub vs P-Chain (live)",
                   dstake[lcd], snap["delegated_stake"], tol_pct=1.0)

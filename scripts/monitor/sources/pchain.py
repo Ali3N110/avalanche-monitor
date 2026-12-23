@@ -3,29 +3,45 @@ import time
 
 from ..net import rpc
 from ..units import navax_to_avax
+from ..validate import diff_pct
 
 P_RPC = "https://api.avax.network/ext/bc/P"
 PRIMARY_SUBNET = "11111111111111111111111111111111LpoYY"
+STAKE_TOL_PCT = 0.01   # largest accepted gap between the validator list and getTotalStake
 
 
 def consistent_validators(log=print, attempts=6, wait=15):
     """getCurrentValidators and getTotalStake are separate calls and the P-Chain (or a different backend
-    node) can move between them. Read total stake before and after the list and accept only when the
-    list sums to one of them (the Helicon dashboard race fix)."""
+    node) can move between them. Read total stake before and after the list and accept at once when the
+    list sums to one of them (the Helicon dashboard race fix).
+
+    If no attempt matches exactly, use the closest one, provided it is within STAKE_TOL_PCT. The build
+    records the gap as a warning in validation.json. A larger gap still stops the build.
+    Returns (validators, summed stake, stake reported by getTotalStake)."""
+    best = None
     for i in range(attempts):
         t0 = int(rpc(P_RPC, "platform.getTotalStake", {"subnetID": PRIMARY_SUBNET})["weight"])
         vals = rpc(P_RPC, "platform.getCurrentValidators")["validators"]
         t1 = int(rpc(P_RPC, "platform.getTotalStake", {"subnetID": PRIMARY_SUBNET})["weight"])
         summed = sum(int(v["weight"]) + int(v["delegatorWeight"]) for v in vals)
-        if summed in (t0, t1):
-            return vals, summed
-        log(f"p-chain: stake mismatch on attempt {i + 1} ({(summed - t1) / 1e9:.2f} AVAX), retrying")
-        time.sleep(wait)
-    raise RuntimeError("validator + delegated stake never matched platform.getTotalStake")
+        reported = min((t0, t1), key=lambda t: abs(summed - t))
+        if summed == reported:
+            return vals, summed, reported
+        if best is None or abs(summed - reported) < abs(best[1] - best[2]):
+            best = (vals, summed, reported)
+        log(f"p-chain: stake mismatch on attempt {i + 1} ({(summed - reported) / 1e9:.2f} AVAX)")
+        if i + 1 < attempts:
+            time.sleep(wait)
+    gap = diff_pct(best[1], best[2])
+    if gap <= STAKE_TOL_PCT:
+        log(f"p-chain: accepted the closest read, {gap:.6f}% apart (tolerance {STAKE_TOL_PCT}%)")
+        return best
+    raise RuntimeError(f"validator + delegated stake is {gap:.4f}% away from platform.getTotalStake "
+                       f"after {attempts} attempts (tolerance {STAKE_TOL_PCT}%)")
 
 
 def snapshot(now_ts, log=print):
-    vals, total_navax = consistent_validators(log=log)
+    vals, total_navax, reported_navax = consistent_validators(log=log)
     supply = int(rpc(P_RPC, "platform.getCurrentSupply", {"subnetID": PRIMARY_SUBNET})["supply"])
     vfee = rpc(P_RPC, "platform.getValidatorFeeState", {})
     height = int(rpc(P_RPC, "platform.getHeight", {})["height"])
@@ -57,6 +73,7 @@ def snapshot(now_ts, log=print):
         "validator_stake": navax_to_avax(sum(int(v["weight"]) for v in vals)),
         "delegated_stake": navax_to_avax(sum(int(v["delegatorWeight"]) for v in vals)),
         "total_stake": navax_to_avax(total_navax),
+        "total_stake_reported": navax_to_avax(reported_navax),
         "current_supply": navax_to_avax(supply),
         "stake_pct_of_supply": total_navax / supply * 100.0,
         "nakamoto_third": n_third,
