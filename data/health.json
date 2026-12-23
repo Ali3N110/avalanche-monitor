@@ -1,8 +1,8 @@
 {
- "status": "error",
- "checked_at": "2026-12-23T11:47:28Z",
- "last_success": "2026-12-22T11:59:36Z",
+ "status": "ok",
+ "checked_at": "2026-12-23T11:57:12Z",
+ "last_success": "2026-12-23T11:57:12Z",
  "failed_checks": [],
- "warnings": 0,
- "error": "RuntimeError: validator + delegated stake never matched platform.getTotalStake"
+ "warnings": 6,
+ "error": null
 }
