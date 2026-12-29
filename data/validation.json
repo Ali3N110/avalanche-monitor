@@ -1,7 +1,7 @@
 {
  "last_complete_day": "2026-12-28",
  "summary": {
-  "pass": 29,
+  "pass": 30,
   "warn": 8,
   "fail": 0
  },
@@ -289,8 +289,8 @@
    "id": "stake_list",
    "name": "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
    "status": "pass",
-   "a": 209578274.90926963,
-   "b": 209578274.90926963,
+   "a": 209578063.56123075,
+   "b": 209578063.56123075,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0
   },
@@ -299,8 +299,8 @@
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live; warns above 1%, fails above 15%)",
    "status": "warn",
    "a": 212200618.48586956,
-   "b": 209578274.90926963,
-   "diff_pct": 1.2358,
+   "b": 209578063.56123075,
+   "diff_pct": 1.2359,
    "tolerance_pct": 1.0
   },
   {
@@ -308,8 +308,8 @@
    "name": "Delegated stake: Builder Hub (end of last day) vs P-Chain (live; warns above 1%, fails above 15%)",
    "status": "warn",
    "a": 35533448.59463302,
-   "b": 35117976.35774125,
-   "diff_pct": 1.1692,
+   "b": 35117765.009702384,
+   "diff_pct": 1.1698,
    "tolerance_pct": 1.0
   },
   {
@@ -333,8 +333,18 @@
    "detail": "live read at 2026-12-28T13:38:15Z"
   },
   {
+   "id": "validators_range",
+   "name": "Validator count: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
+   "status": "pass",
+   "a": 601,
+   "b": 599.0,
+   "diff_pct": 0.3328,
+   "tolerance_pct": 2.0,
+   "detail": "live read at 2026-12-28T13:38:15Z"
+  },
+  {
    "id": "validators",
-   "name": "Validator count: Builder Hub vs P-Chain (live)",
+   "name": "Validator count: Builder Hub (end of last day) vs P-Chain (live; warns above 2%, fails above 10%)",
    "status": "pass",
    "a": 598.0,
    "b": 591,
@@ -346,8 +356,8 @@
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
    "a": 31199.0,
-   "b": 30740,
-   "diff_pct": 1.4712,
+   "b": 30739,
+   "diff_pct": 1.4744,
    "tolerance_pct": 5.0
   },
   {
