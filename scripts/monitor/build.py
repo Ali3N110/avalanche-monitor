@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DATA = os.path.join(ROOT, "data")
 CACHE = os.path.join(DATA, "cache")
 STAKE_LIVE_FAIL_PCT = 15.0   # largest real one-day move in the year to 2026-12-27 was 12.7%
+VALIDATORS_LIVE_FAIL_PCT = 10.0   # same year: 6.2%
 C_START = "2020-09-23"  # first C-Chain day in Builder Hub and Routescan
 
 
@@ -180,13 +181,15 @@ def build(now=None):
     reads = _record_stake_read(now, snap)
     htotal = {d: vstake[d] + dstake[d] for d in vstake if d in dstake}
     rd = last_checkable_read(reads, htotal, lcd)
-    for cid, label, key, hs in (("stake_total_range", "Total stake", "total_stake", htotal),
-                                ("stake_delegated_range", "Delegated stake", "delegated_stake", dstake)):
+    for cid, label, key, hs, tol in (("stake_total_range", "Total stake", "total_stake", htotal, 1.0),
+                                     ("stake_delegated_range", "Delegated stake", "delegated_stake", dstake, 1.0),
+                                     ("validators_range", "Validator count", "validators", vcount, 2.0)):
         rep.between(cid, f"{label}: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
-                    reads[rd][key] if rd else None, hs.get(S.add_days(rd, -1)) if rd else None,
-                    hs.get(rd) if rd else None, tol_pct=1.0,
+                    reads[rd].get(key) if rd else None, hs.get(S.add_days(rd, -1)) if rd else None,
+                    hs.get(rd) if rd else None, tol_pct=tol,
                     detail=f"live read at {reads[rd]['at']}" if rd else "no earlier live read in the last 7 days")
-    rep.reconcile("validators", "Validator count: Builder Hub vs P-Chain (live)", vcount[lcd], snap["validators"], tol_pct=2.0)
+    rep.reconcile("validators", "Validator count: Builder Hub (end of last day) vs P-Chain (live; warns above 2%, fails above 10%)",
+                  vcount[lcd], snap["validators"], tol_pct=2.0, fail_pct=VALIDATORS_LIVE_FAIL_PCT)
     rep.reconcile("delegations", "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
                   dcount[lcd], snap["delegations"], tol_pct=5.0, hard=False)
     snap_rows = _append_snapshot(now, snap)
@@ -314,7 +317,8 @@ def _record_stake_read(now, snap):
             reads = json.load(f)
     reads[now.date().isoformat()] = {"at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
                                      "total_stake": round(snap["total_stake"], 2),
-                                     "delegated_stake": round(snap["delegated_stake"], 2)}
+                                     "delegated_stake": round(snap["delegated_stake"], 2),
+                                     "validators": snap["validators"]}
     reads = {d: reads[d] for d in sorted(reads)[-30:]}
     with open(path, "w") as f:
         json.dump(reads, f, indent=1)

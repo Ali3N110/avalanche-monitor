@@ -28,6 +28,11 @@ class LiveComparison(unittest.TestCase):
     def test_failed_run_of_2026_12_28_is_a_warning(self):
         self.assertEqual(status("reconcile", 36445090.92, 35893080.02, tol_pct=1.0, fail_pct=15.0), "warn")
 
+    def test_validator_count(self):
+        def s(b):
+            return status("reconcile", 600, b, tol_pct=2.0, fail_pct=B.VALIDATORS_LIVE_FAIL_PCT)
+        self.assertEqual([s(590), s(563), s(530)], ["pass", "warn", "fail"])   # 563: the largest real move, 6.2%
+
     def test_missing_value_still_fails(self):
         self.assertEqual(status("reconcile", None, 1.0, tol_pct=1.0, fail_pct=15.0), "fail")
 
@@ -66,10 +71,11 @@ class Reads(unittest.TestCase):
                 json.dump(old, f)
             for total in (5.0, 6.0):
                 r = B._record_stake_read(datetime(2026, 12, 28, 13, tzinfo=timezone.utc),
-                                         {"total_stake": total, "delegated_stake": 2.0})
+                                         {"total_stake": total, "delegated_stake": 2.0, "validators": 601})
             with open(os.path.join(d, "stake_reads.json")) as f:
                 self.assertEqual(json.load(f), r)
         self.assertEqual((len(r), r["2026-12-28"]["total_stake"]), (30, 6.0))
+        self.assertEqual(r["2026-12-28"]["validators"], 601)
         self.assertNotIn("2026-11-01", r)
 
 

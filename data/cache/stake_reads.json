@@ -2,56 +2,67 @@
  "2026-12-19": {
   "at": "2026-12-19T19:38:15Z",
   "total_stake": 227155303.48,
-  "delegated_stake": 39545639.21
+  "delegated_stake": 39545639.21,
+  "validators": 613
  },
  "2026-12-20": {
   "at": "2026-12-20T10:21:43Z",
   "total_stake": 226240704.96,
-  "delegated_stake": 39279620.11
+  "delegated_stake": 39279620.11,
+  "validators": 610
  },
  "2026-12-21": {
   "at": "2026-12-21T12:14:36Z",
   "total_stake": 225677227.68,
-  "delegated_stake": 38858723.41
+  "delegated_stake": 38858723.41,
+  "validators": 609
  },
  "2026-12-22": {
   "at": "2026-12-22T11:59:18Z",
   "total_stake": 227556777.73,
-  "delegated_stake": 38559405.97
+  "delegated_stake": 38559405.97,
+  "validators": 614
  },
  "2026-12-23": {
   "at": "2026-12-23T13:28:11Z",
   "total_stake": 227883594.69,
-  "delegated_stake": 38752965.16
+  "delegated_stake": 38752965.16,
+  "validators": 616
  },
  "2026-12-24": {
   "at": "2026-12-24T11:52:22Z",
   "total_stake": 219892888.65,
-  "delegated_stake": 37776293.32
+  "delegated_stake": 37776293.32,
+  "validators": 607
  },
  "2026-12-25": {
   "at": "2026-12-25T11:44:32Z",
   "total_stake": 219619237.0,
-  "delegated_stake": 37572775.68
+  "delegated_stake": 37572775.68,
+  "validators": 599
  },
  "2026-12-26": {
   "at": "2026-12-26T11:13:40Z",
   "total_stake": 220121401.17,
-  "delegated_stake": 37469588.4
+  "delegated_stake": 37469588.4,
+  "validators": 601
  },
  "2026-12-27": {
   "at": "2026-12-27T11:23:26Z",
   "total_stake": 218286300.6,
-  "delegated_stake": 36872262.33
+  "delegated_stake": 36872262.33,
+  "validators": 604
  },
  "2026-12-28": {
   "at": "2026-12-28T13:38:15Z",
   "total_stake": 216362496.72,
-  "delegated_stake": 35893080.02
+  "delegated_stake": 35893080.02,
+  "validators": 601
  },
  "2026-12-29": {
   "at": "2026-12-29T04:36:26Z",
   "total_stake": 209578274.91,
-  "delegated_stake": 35117976.36
+  "delegated_stake": 35117976.36,
+  "validators": 591
  }
 }
