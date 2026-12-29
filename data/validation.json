@@ -281,7 +281,7 @@
    "name": "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
    "status": "pass",
    "a": 5156110.021276608,
-   "b": 5158008.501290547,
+   "b": 5158008.910187035,
    "diff_pct": 0.0368,
    "tolerance_pct": 1.0
   },
@@ -289,8 +289,8 @@
    "id": "stake_list",
    "name": "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
    "status": "pass",
-   "a": 209578063.56123075,
-   "b": 209578063.56123075,
+   "a": 208896816.73736814,
+   "b": 208896816.73736814,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0
   },
@@ -298,18 +298,18 @@
    "id": "stake_total",
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live; warns above 1%, fails above 15%)",
    "status": "warn",
-   "a": 212200618.48586956,
-   "b": 209578063.56123075,
-   "diff_pct": 1.2359,
+   "a": 212199685.45006776,
+   "b": 208896816.73736814,
+   "diff_pct": 1.5565,
    "tolerance_pct": 1.0
   },
   {
    "id": "stake_delegated",
    "name": "Delegated stake: Builder Hub (end of last day) vs P-Chain (live; warns above 1%, fails above 15%)",
    "status": "warn",
-   "a": 35533448.59463302,
-   "b": 35117765.009702384,
-   "diff_pct": 1.1698,
+   "a": 35532515.55883122,
+   "b": 34718790.40207004,
+   "diff_pct": 2.2901,
    "tolerance_pct": 1.0
   },
   {
@@ -347,17 +347,17 @@
    "name": "Validator count: Builder Hub (end of last day) vs P-Chain (live; warns above 2%, fails above 10%)",
    "status": "pass",
    "a": 598.0,
-   "b": 591,
-   "diff_pct": 1.1706,
+   "b": 593,
+   "diff_pct": 0.8361,
    "tolerance_pct": 2.0
   },
   {
    "id": "delegations",
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
-   "a": 31199.0,
-   "b": 30739,
-   "diff_pct": 1.4744,
+   "a": 31192.0,
+   "b": 30175,
+   "diff_pct": 3.2605,
    "tolerance_pct": 5.0
   },
   {
@@ -373,9 +373,9 @@
    "id": "tvl_now",
    "name": "TVL: DefiLlama last complete day vs DefiLlama live (same provider, consistency, info)",
    "status": "pass",
-   "a": 420719134.0,
-   "b": 417828009.02050114,
-   "diff_pct": 0.6872,
+   "a": 420719152.0,
+   "b": 414870938.1257966,
+   "diff_pct": 1.3901,
    "tolerance_pct": 10.0
   },
   {
@@ -391,18 +391,18 @@
    "id": "stables_snapshot",
    "name": "Stablecoins: sum of per-asset supply vs DefiLlama chain total (info)",
    "status": "warn",
-   "a": 1049162241.1732951,
+   "a": 1058250412.7337306,
    "b": 942150843.0,
-   "diff_pct": 10.1997,
+   "diff_pct": 10.9709,
    "tolerance_pct": 5.0
   },
   {
    "id": "usdc_onchain",
    "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
    "status": "pass",
-   "a": 225022117.52103868,
-   "b": 211624466.366694,
-   "diff_pct": 5.9539,
+   "a": 233683557.358877,
+   "b": 218118086.448927,
+   "diff_pct": 6.6609,
    "tolerance_pct": 10.0
   },
   {
