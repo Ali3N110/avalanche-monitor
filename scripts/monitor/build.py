@@ -20,6 +20,7 @@ from .validate import Report
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
 CACHE = os.path.join(DATA, "cache")
+STAKE_LIVE_FAIL_PCT = 15.0   # largest real one-day move in the year to 2026-12-27 was 12.7%
 C_START = "2020-09-23"  # first C-Chain day in Builder Hub and Routescan
 
 
@@ -169,10 +170,22 @@ def build(now=None):
     # Exact match expected. A gap up to pchain.STAKE_TOL_PCT is a warning; a larger one already stopped the build.
     rep.reconcile("stake_list", "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
                   snap["total_stake"], snap["total_stake_reported"], tol_pct=0.0, hard=False)
-    rep.reconcile("stake_total", "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live)",
-                  hub_total, snap["total_stake"], tol_pct=1.0)
-    rep.reconcile("stake_delegated", "Delegated stake: Builder Hub vs P-Chain (live)",
-                  dstake[lcd], snap["delegated_stake"], tol_pct=1.0)
+    # Builder Hub is an end-of-day value and the P-Chain read is live, up to a day later. Stake really moves
+    # more than 1% on many days, so this comparison warns above 1% and only fails on a gross error.
+    rep.reconcile("stake_total", "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live; warns above 1%, fails above 15%)",
+                  hub_total, snap["total_stake"], tol_pct=1.0, fail_pct=STAKE_LIVE_FAIL_PCT)
+    rep.reconcile("stake_delegated", "Delegated stake: Builder Hub (end of last day) vs P-Chain (live; warns above 1%, fails above 15%)",
+                  dstake[lcd], snap["delegated_stake"], tol_pct=1.0, fail_pct=STAKE_LIVE_FAIL_PCT)
+    # The strict check: an earlier live read must lie between the Builder Hub day ends on either side of it.
+    reads = _record_stake_read(now, snap)
+    htotal = {d: vstake[d] + dstake[d] for d in vstake if d in dstake}
+    rd = last_checkable_read(reads, htotal, lcd)
+    for cid, label, key, hs in (("stake_total_range", "Total stake", "total_stake", htotal),
+                                ("stake_delegated_range", "Delegated stake", "delegated_stake", dstake)):
+        rep.between(cid, f"{label}: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
+                    reads[rd][key] if rd else None, hs.get(S.add_days(rd, -1)) if rd else None,
+                    hs.get(rd) if rd else None, tol_pct=1.0,
+                    detail=f"live read at {reads[rd]['at']}" if rd else "no earlier live read in the last 7 days")
     rep.reconcile("validators", "Validator count: Builder Hub vs P-Chain (live)", vcount[lcd], snap["validators"], tol_pct=2.0)
     rep.reconcile("delegations", "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
                   dcount[lcd], snap["delegations"], tol_pct=5.0, hard=False)
@@ -282,6 +295,30 @@ def build(now=None):
                              "defi": lcd, "price": lcd},
                    "keys_used": [n for n in ("AVAX_DATA_API_KEY",) if env_key(n)]}
     return out, rep
+
+
+def last_checkable_read(reads, hub_series, lcd, max_age=7):
+    """Newest day with a live read whose surrounding Builder Hub day ends are both known."""
+    days = [d for d in reads if S.add_days(lcd, -max_age) < d <= lcd
+            and hub_series.get(d) is not None and hub_series.get(S.add_days(d, -1)) is not None]
+    return max(days) if days else None
+
+
+def _record_stake_read(now, snap):
+    """Keep one live stake read per day (last 30). Written on every run, also when validation later fails:
+    otherwise a failed day would leave the next day with an old read, or none, to check."""
+    path = os.path.join(CACHE, "stake_reads.json")
+    reads = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            reads = json.load(f)
+    reads[now.date().isoformat()] = {"at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
+                                     "total_stake": round(snap["total_stake"], 2),
+                                     "delegated_stake": round(snap["delegated_stake"], 2)}
+    reads = {d: reads[d] for d in sorted(reads)[-30:]}
+    with open(path, "w") as f:
+        json.dump(reads, f, indent=1)
+    return reads
 
 
 def _append_snapshot(now, snap):

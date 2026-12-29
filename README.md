@@ -67,6 +67,7 @@ python -m http.server 8000                              # open http://localhost:
 - Builder Hub and Routescan daily transactions differ by more than 1% on 316 days, almost all in 2020 and 2021. Since 2022 only two days exceed 1%, both by about 1%. Only the last 30 days are a hard check.
 - The P-Chain validator list and `getTotalStake` are separate calls and can briefly disagree. The build retries for an exact match, then accepts a gap of up to 0.01% and logs it as the `stake_list` warning. A larger gap stops the build.
 - Delegation counts from Builder Hub (end of day) and the live P-Chain read can differ by several percent because delegations end continuously. Stake amounts are compared instead.
+- Stake can really move by more than 1% in a day. The latest Builder Hub day end vs the live P-Chain read therefore warns above 1% and fails above 15%. The strict check runs one day later: each live read must lie between the Builder Hub day ends before and after it, within 1%. So an error between 1% and 15% in the newest day is caught by the next run. Live reads are kept in `data/cache/stake_reads.json`; those from 2026-12-19 to 2026-12-28 were filled in from this repository's git history.
 - DefiLlama circulating stablecoin supply excludes issuer-held tokens, so it is lower than on-chain totalSupply for some tokens.
 - Most active L1s come from Builder Hub, which indexes activity for only some chains.
 

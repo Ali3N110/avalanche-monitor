@@ -22,13 +22,29 @@ class Report:
     def require(self, cid, name, ok, detail=""):
         self._add(cid, name, "pass" if ok else "fail", detail=detail)
 
-    def reconcile(self, cid, name, a, b, tol_pct, hard=True):
+    def reconcile(self, cid, name, a, b, tol_pct, hard=True, fail_pct=None):
+        """With fail_pct, a gap above tol_pct is a warning and only a gap above fail_pct fails."""
         d = diff_pct(a, b)
         if d is None:
             status = "fail" if hard else "warn"
+        elif d <= tol_pct:
+            status = "pass"
+        elif fail_pct is not None:
+            status = "fail" if d > fail_pct else "warn"
         else:
-            status = "pass" if d <= tol_pct else ("fail" if hard else "warn")
+            status = "fail" if hard else "warn"
         self._add(cid, name, status, a=a, b=b, diff_pct=None if d is None else round(d, 4), tolerance_pct=tol_pct)
+
+    def between(self, cid, name, value, before, after, tol_pct, detail=""):
+        """A reading taken between two known points must lie between them, give or take tol_pct.
+        Reported against the nearest edge of that range. Missing input is a warning."""
+        if None in (value, before, after):
+            self._add(cid, name, "warn", detail=detail or "no reading to compare")
+            return
+        edge = min(max(value, min(before, after)), max(before, after))
+        d = diff_pct(value, edge)
+        self._add(cid, name, "pass" if d <= tol_pct else "fail", a=value, b=edge, diff_pct=round(d, 4),
+                  tolerance_pct=tol_pct, detail=detail)
 
     def compare_series(self, cid, name, a, b, days, tol_pct, hard=True):
         """Every day in `days` must exist in both series and differ by at most tol_pct."""
