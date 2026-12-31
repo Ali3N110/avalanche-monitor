@@ -70,5 +70,11 @@
   "total_stake": 206377438.04,
   "delegated_stake": 33830615.22,
   "validators": 584
+ },
+ "2026-12-31": {
+  "at": "2026-12-31T12:39:14Z",
+  "total_stake": 209419140.23,
+  "delegated_stake": 33058446.53,
+  "validators": 582
  }
 }

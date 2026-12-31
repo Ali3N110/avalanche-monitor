@@ -1,8 +1,8 @@
 {
- "last_complete_day": "2026-12-29",
+ "last_complete_day": "2026-12-30",
  "summary": {
-  "pass": 31,
-  "warn": 7,
+  "pass": 30,
+  "warn": 8,
   "fail": 0
  },
  "checks": [
@@ -10,31 +10,31 @@
    "id": "tx_no_gaps",
    "name": "C-Chain daily transactions have no missing days after gap fill",
    "status": "pass",
-   "detail": "missing=[] last=2026-12-29 filled_from_routescan=4"
+   "detail": "missing=[] last=2026-12-30 filled_from_routescan=4"
   },
   {
    "id": "active_addresses_gaps",
    "name": "active_addresses: no gaps beyond the known 2020-2021 Builder Hub gap days",
    "status": "pass",
-   "detail": "unexpected gaps=[] last=2026-12-29"
+   "detail": "unexpected gaps=[] last=2026-12-30"
   },
   {
    "id": "active_senders_gaps",
    "name": "active_senders: no gaps beyond the known 2020-2021 Builder Hub gap days",
    "status": "pass",
-   "detail": "unexpected gaps=[] last=2026-12-29"
+   "detail": "unexpected gaps=[] last=2026-12-30"
   },
   {
    "id": "gas_used_gaps",
    "name": "gas_used: no gaps beyond the known 2020-2021 Builder Hub gap days",
    "status": "pass",
-   "detail": "unexpected gaps=[] last=2026-12-29"
+   "detail": "unexpected gaps=[] last=2026-12-30"
   },
   {
    "id": "fees_hub_gaps",
    "name": "fees_hub: no gaps beyond the known 2020-2021 Builder Hub gap days",
    "status": "pass",
-   "detail": "unexpected gaps=[] last=2026-12-29"
+   "detail": "unexpected gaps=[] last=2026-12-30"
   },
   {
    "id": "burn_rpc_recent",
@@ -68,7 +68,7 @@
     "a": 8.549,
     "b": 8.563369347198936
    },
-   "mean_abs_diff_pct": 0.0435,
+   "mean_abs_diff_pct": 0.0431,
    "first_over": []
   },
   {
@@ -85,7 +85,7 @@
     "a": 5.668,
     "b": 5.679
    },
-   "mean_abs_diff_pct": 0.0426,
+   "mean_abs_diff_pct": 0.0437,
    "first_over": []
   },
   {
@@ -102,7 +102,7 @@
     "a": 268381.0,
     "b": 269523.0
    },
-   "mean_abs_diff_pct": 0.1898,
+   "mean_abs_diff_pct": 0.1837,
    "first_over": []
   },
   {
@@ -136,14 +136,14 @@
     "a": 1111.9559149687443,
     "b": 1107.3983865379553
    },
-   "mean_abs_diff_pct": 0.1894,
+   "mean_abs_diff_pct": 0.1815,
    "first_over": []
   },
   {
    "id": "tx_routescan_all",
    "name": "Daily transactions: Builder Hub vs Routescan (full history, info)",
    "status": "warn",
-   "days": 2264,
+   "days": 2265,
    "missing_days": 0,
    "days_over_tolerance": 316,
    "tolerance_pct": 1.0,
@@ -153,7 +153,7 @@
     "a": 3.0,
     "b": 10.0
    },
-   "mean_abs_diff_pct": 1.2992,
+   "mean_abs_diff_pct": 1.2985,
    "first_over": [
     {
      "date": "2020-09-23",
@@ -221,7 +221,7 @@
    "id": "burn_hub_all",
    "name": "Daily C-Chain fees: RPC vs Builder Hub (full history, info)",
    "status": "pass",
-   "days": 2222,
+   "days": 2223,
    "missing_days": 0,
    "days_over_tolerance": 0,
    "tolerance_pct": 1.0,
@@ -231,15 +231,15 @@
     "a": 19819.81788809655,
     "b": 19934.82033273585
    },
-   "mean_abs_diff_pct": 0.0078,
+   "mean_abs_diff_pct": 0.0079,
    "first_over": []
   },
   {
    "id": "tx_cumulative",
    "name": "Sum of daily transactions (last 365 days) vs change in Builder Hub cumulativeTxCount",
    "status": "pass",
-   "a": 687927171.0,
-   "b": 687927171.0,
+   "a": 685362384.0,
+   "b": 685362384.0,
    "diff_pct": 0.0,
    "tolerance_pct": 0.1
   },
@@ -247,8 +247,8 @@
    "id": "blocks_head",
    "name": "Blocks counted from day boundaries vs block height difference",
    "status": "pass",
-   "a": 104410533,
-   "b": 104410533,
+   "a": 104489829,
+   "b": 104489829,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0
   },
@@ -281,7 +281,7 @@
    "name": "C-Chain cumulative burn at Builder Hub's last burn day: RPC balance vs Hub cumulativeCChainFees (info)",
    "status": "pass",
    "a": 5156110.021276608,
-   "b": 5158009.273949468,
+   "b": 5158009.765668303,
    "diff_pct": 0.0368,
    "tolerance_pct": 1.0
   },
@@ -289,75 +289,75 @@
    "id": "stake_list",
    "name": "Total stake: sum of the P-Chain validator list vs getTotalStake (warns on any gap, build stops above 0.01%)",
    "status": "pass",
-   "a": 206377438.03859308,
-   "b": 206377438.03859308,
+   "a": 209419140.2334704,
+   "b": 209419140.2334704,
    "diff_pct": 0.0,
    "tolerance_pct": 0.0
   },
   {
    "id": "stake_total",
    "name": "Total stake: Builder Hub (end of last day) vs P-Chain validator list (live; warns above 1%, fails above 15%)",
-   "status": "pass",
-   "a": 208355789.6234293,
-   "b": 206377438.03859308,
-   "diff_pct": 0.9495,
+   "status": "warn",
+   "a": 206503468.27381054,
+   "b": 209419140.2334704,
+   "diff_pct": 1.3923,
    "tolerance_pct": 1.0
   },
   {
    "id": "stake_delegated",
    "name": "Delegated stake: Builder Hub (end of last day) vs P-Chain (live; warns above 1%, fails above 15%)",
-   "status": "warn",
-   "a": 34506473.00071202,
-   "b": 33830615.217613116,
-   "diff_pct": 1.9586,
+   "status": "pass",
+   "a": 33139407.5548382,
+   "b": 33058446.528543293,
+   "diff_pct": 0.2443,
    "tolerance_pct": 1.0
   },
   {
    "id": "stake_total_range",
    "name": "Total stake: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
    "status": "pass",
-   "a": 208896816.74,
-   "b": 208896816.74,
-   "diff_pct": 0.0,
+   "a": 206377438.04,
+   "b": 206503468.27381054,
+   "diff_pct": 0.061,
    "tolerance_pct": 1.0,
-   "detail": "live read at 2026-12-29T12:58:17Z"
+   "detail": "live read at 2026-12-30T12:10:57Z"
   },
   {
    "id": "stake_delegated_range",
    "name": "Delegated stake: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
    "status": "pass",
-   "a": 34718790.4,
-   "b": 34718790.4,
+   "a": 33830615.22,
+   "b": 33830615.22,
    "diff_pct": 0.0,
    "tolerance_pct": 1.0,
-   "detail": "live read at 2026-12-29T12:58:17Z"
+   "detail": "live read at 2026-12-30T12:10:57Z"
   },
   {
    "id": "validators_range",
    "name": "Validator count: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
    "status": "pass",
-   "a": 593,
-   "b": 593,
+   "a": 584,
+   "b": 584,
    "diff_pct": 0.0,
    "tolerance_pct": 2.0,
-   "detail": "live read at 2026-12-29T12:58:17Z"
+   "detail": "live read at 2026-12-30T12:10:57Z"
   },
   {
    "id": "validators",
    "name": "Validator count: Builder Hub (end of last day) vs P-Chain (live; warns above 2%, fails above 10%)",
    "status": "pass",
-   "a": 592.0,
-   "b": 584,
-   "diff_pct": 1.3514,
+   "a": 584.0,
+   "b": 582,
+   "diff_pct": 0.3425,
    "tolerance_pct": 2.0
   },
   {
    "id": "delegations",
    "name": "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
    "status": "pass",
-   "a": 29461.0,
-   "b": 28613,
-   "diff_pct": 2.8784,
+   "a": 28278.0,
+   "b": 27919,
+   "diff_pct": 1.2695,
    "tolerance_pct": 5.0
   },
   {
@@ -373,17 +373,17 @@
    "id": "tvl_now",
    "name": "TVL: DefiLlama last complete day vs DefiLlama live (same provider, consistency, info)",
    "status": "pass",
-   "a": 416003390.0,
-   "b": 416392144.11627156,
-   "diff_pct": 0.0934,
+   "a": 409683257.0,
+   "b": 422153068.11693335,
+   "diff_pct": 2.9539,
    "tolerance_pct": 10.0
   },
   {
    "id": "dex_breakdown",
    "name": "DEX volume: sum of protocol breakdown vs total (last day)",
    "status": "pass",
-   "a": 30484132.84,
-   "b": 30484132.84,
+   "a": 35108601.09,
+   "b": 35108601.09,
    "diff_pct": 0.0,
    "tolerance_pct": 1.0
   },
@@ -391,18 +391,18 @@
    "id": "stables_snapshot",
    "name": "Stablecoins: sum of per-asset supply vs DefiLlama chain total (info)",
    "status": "warn",
-   "a": 1070069801.3615421,
-   "b": 969782261.0,
-   "diff_pct": 9.3721,
+   "a": 1074666782.4947982,
+   "b": 987714313.0,
+   "diff_pct": 8.0911,
    "tolerance_pct": 5.0
   },
   {
    "id": "usdc_onchain",
    "name": "Native USDC: DefiLlama circulating vs token totalSupply (info; DefiLlama may include bridged USDC.e)",
-   "status": "pass",
-   "a": 225371107.3780756,
-   "b": 212503100.582475,
-   "diff_pct": 5.7097,
+   "status": "warn",
+   "a": 233356807.5854401,
+   "b": 207119814.911817,
+   "diff_pct": 11.2433,
    "tolerance_pct": 10.0
   },
   {
