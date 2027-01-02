@@ -42,27 +42,46 @@ class LiveComparison(unittest.TestCase):
 
 
 class Range(unittest.TestCase):
-    def test_inside_near_and_outside(self):
-        def s(v, a=100.0, b=90.0):
-            return status("between", v, a, b, tol_pct=1.0)
-        self.assertEqual([s(95.0), s(100.5), s(89.5)], ["pass"] * 3)
-        self.assertEqual([s(102.0), s(88.0)], ["fail"] * 2)
-        self.assertEqual(s(95.0, 90.0, 100.0), "pass")   # rising day
+    @staticmethod
+    def check(*values, before=100.0, after=90.0):
+        rep = Report("2027-01-01")
+        rep.between("x", "", [("t", v, before, after) for v in values], tol_pct=1.0, fail_pct=15.0)
+        return rep.checks[0]
 
-    def test_missing_is_a_warning(self):
-        self.assertEqual(status("between", None, 1.0, 1.0, tol_pct=1.0), "warn")
+    def s(self, *values, **kw):
+        return self.check(*values, **kw)["status"]
+
+    def test_inside_or_near_passes(self):
+        self.assertEqual([self.s(95.0), self.s(100.5), self.s(89.5)], ["pass"] * 3)
+        self.assertEqual(self.s(95.0, before=90.0, after=100.0), "pass")   # rising day
+
+    def test_one_or_two_outside_warn_and_three_in_a_row_fail(self):
+        self.assertEqual([self.s(88.0), self.s(95.0, 88.0, 88.0), self.s(88.0, 88.0, 88.0)], ["warn", "warn", "fail"])
+        self.assertEqual(self.s(102.0, 88.0, 102.0), "fail")       # either side counts
+        self.assertEqual(self.s(88.0, 88.0, 95.0), "pass")         # recovered
+
+    def test_gross_gap_fails_at_once(self):
+        self.assertEqual(self.s(95.0, 70.0), "fail")
+
+    def test_failed_run_of_2027_01_02_is_a_warning(self):
+        c = self.check(202099909.55, before=208389306.0, after=207600614.65)
+        self.assertEqual((c["status"], c["diff_pct"]), ("warn", 2.6497))
+
+    def test_no_reads_is_a_warning(self):
+        self.assertEqual(self.s(), "warn")
 
 
 class Reads(unittest.TestCase):
     HUB = {"2026-12-25": 1.0, "2026-12-26": 1.0, "2026-12-27": 1.0}
 
-    def test_picks_newest_complete_day_and_never_today(self):
-        reads = {"2026-12-26": {}, "2026-12-27": {}, "2026-12-28": {}}
-        self.assertEqual(B.last_checkable_read(reads, self.HUB, "2026-12-27"), "2026-12-27")
+    def test_uses_recent_complete_days_and_never_today(self):
+        reads = {d: {"at": d, "k": 1.0} for d in ("2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28")}
+        self.assertEqual([r[0] for r in B.checkable_reads(reads, "k", self.HUB, "2026-12-27")], ["2026-12-26", "2026-12-27"])
 
-    def test_skips_days_without_both_day_ends_and_old_reads(self):
-        self.assertIsNone(B.last_checkable_read({"2026-12-25": {}}, self.HUB, "2026-12-27"))
-        self.assertIsNone(B.last_checkable_read({"2026-12-26": {}}, self.HUB, "2027-01-10"))
+    def test_skips_old_reads_and_missing_values(self):
+        reads = {"2026-12-26": {"at": "x", "k": 1.0}, "2026-12-27": {"at": "y"}}
+        self.assertEqual(B.checkable_reads(reads, "k", self.HUB, "2027-01-10"), [])
+        self.assertEqual(len(B.checkable_reads(reads, "k", self.HUB, "2026-12-27")), 1)
 
     def test_read_is_stored_once_per_day_and_capped(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(B, "CACHE", d):

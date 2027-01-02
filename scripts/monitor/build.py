@@ -177,17 +177,18 @@ def build(now=None):
                   hub_total, snap["total_stake"], tol_pct=1.0, fail_pct=STAKE_LIVE_FAIL_PCT)
     rep.reconcile("stake_delegated", "Delegated stake: Builder Hub (end of last day) vs P-Chain (live; warns above 1%, fails above 15%)",
                   dstake[lcd], snap["delegated_stake"], tol_pct=1.0, fail_pct=STAKE_LIVE_FAIL_PCT)
-    # The strict check: an earlier live read must lie between the Builder Hub day ends on either side of it.
+    # Earlier live reads vs the Builder Hub day ends around them. One read outside is a warning, because stake
+    # can leave and return within a day (2027-01-01: 2.6% below both day ends at 13:06, restaked by midnight).
+    # Three in a row is a source error and fails.
     reads = _record_stake_read(now, snap)
     htotal = {d: vstake[d] + dstake[d] for d in vstake if d in dstake}
-    rd = last_checkable_read(reads, htotal, lcd)
-    for cid, label, key, hs, tol in (("stake_total_range", "Total stake", "total_stake", htotal, 1.0),
-                                     ("stake_delegated_range", "Delegated stake", "delegated_stake", dstake, 1.0),
-                                     ("validators_range", "Validator count", "validators", vcount, 2.0)):
-        rep.between(cid, f"{label}: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
-                    reads[rd].get(key) if rd else None, hs.get(S.add_days(rd, -1)) if rd else None,
-                    hs.get(rd) if rd else None, tol_pct=tol,
-                    detail=f"live read at {reads[rd]['at']}" if rd else "no earlier live read in the last 7 days")
+    for cid, label, key, hs, tol, top_pct in (
+            ("stake_total_range", "Total stake", "total_stake", htotal, 1.0, STAKE_LIVE_FAIL_PCT),
+            ("stake_delegated_range", "Delegated stake", "delegated_stake", dstake, 1.0, STAKE_LIVE_FAIL_PCT),
+            ("validators_range", "Validator count", "validators", vcount, 2.0, VALIDATORS_LIVE_FAIL_PCT)):
+        rep.between(cid, f"{label}: earlier P-Chain live reads vs the Builder Hub day ends around them "
+                         f"(one outside warns, three in a row or above {top_pct:g}% fails)",
+                    checkable_reads(reads, key, hs, lcd), tol_pct=tol, fail_pct=top_pct)
     rep.reconcile("validators", "Validator count: Builder Hub (end of last day) vs P-Chain (live; warns above 2%, fails above 10%)",
                   vcount[lcd], snap["validators"], tol_pct=2.0, fail_pct=VALIDATORS_LIVE_FAIL_PCT)
     rep.reconcile("delegations", "Delegation count: Builder Hub vs P-Chain (live; count falls fast, timing-sensitive)",
@@ -300,11 +301,14 @@ def build(now=None):
     return out, rep
 
 
-def last_checkable_read(reads, hub_series, lcd, max_age=7):
-    """Newest day with a live read whose surrounding Builder Hub day ends are both known."""
-    days = [d for d in reads if S.add_days(lcd, -max_age) < d <= lcd
-            and hub_series.get(d) is not None and hub_series.get(S.add_days(d, -1)) is not None]
-    return max(days) if days else None
+def checkable_reads(reads, key, hub_series, lcd, max_age=7):
+    """(time, live value, Builder Hub day end before, day end after) for recent days that have all three."""
+    out = []
+    for d in sorted(reads):
+        v, a, b = reads[d].get(key), hub_series.get(S.add_days(d, -1)), hub_series.get(d)
+        if S.add_days(lcd, -max_age) < d <= lcd and None not in (v, a, b):
+            out.append((reads[d]["at"], v, a, b))
+    return out
 
 
 def _record_stake_read(now, snap):

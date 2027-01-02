@@ -35,16 +35,29 @@ class Report:
             status = "fail" if hard else "warn"
         self._add(cid, name, status, a=a, b=b, diff_pct=None if d is None else round(d, 4), tolerance_pct=tol_pct)
 
-    def between(self, cid, name, value, before, after, tol_pct, detail=""):
-        """A reading taken between two known points must lie between them, give or take tol_pct.
-        Reported against the nearest edge of that range. Missing input is a warning."""
-        if None in (value, before, after):
-            self._add(cid, name, "warn", detail=detail or "no reading to compare")
+    def between(self, cid, name, rows, tol_pct, fail_pct, repeat=3):
+        """Live readings vs the known values at the day ends around each of them.
+        rows: (when, value, before, after), oldest first. The newest one is reported.
+
+        A value can really leave that range within a day and come back (validators end and restake hours
+        later), so one reading outside by more than tol_pct is a warning. A source error does not come back:
+        the last `repeat` readings all outside fail, and so does a newest gap above fail_pct."""
+        if not rows:
+            self._add(cid, name, "warn", detail="no earlier live read in the last 7 days")
             return
-        edge = min(max(value, min(before, after)), max(before, after))
-        d = diff_pct(value, edge)
-        self._add(cid, name, "pass" if d <= tol_pct else "fail", a=value, b=edge, diff_pct=round(d, 4),
-                  tolerance_pct=tol_pct, detail=detail)
+        gaps = []
+        for _, v, a, b in rows:
+            edge = min(max(v, min(a, b)), max(a, b))
+            gaps.append((diff_pct(v, edge), edge))
+        run = 0
+        for d, _ in reversed(gaps):
+            if d <= tol_pct:
+                break
+            run += 1
+        d, edge = gaps[-1]
+        status = "pass" if run == 0 else ("fail" if d > fail_pct or run >= repeat else "warn")
+        self._add(cid, name, status, a=rows[-1][1], b=edge, diff_pct=round(d, 4), tolerance_pct=tol_pct,
+                  detail=f"live read at {rows[-1][0]}; readings in a row outside the range: {run}")
 
     def compare_series(self, cid, name, a, b, days, tol_pct, hard=True):
         """Every day in `days` must exist in both series and differ by at most tol_pct."""
