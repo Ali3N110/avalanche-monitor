@@ -1,8 +1,19 @@
 {
- "status": "ok",
- "checked_at": "2027-01-01T13:06:47Z",
+ "status": "failed",
+ "checked_at": "2027-01-02T11:43:19Z",
  "last_success": "2027-01-01T13:06:47Z",
- "failed_checks": [],
- "warnings": 8,
+ "failed_checks": [
+  {
+   "id": "stake_total_range",
+   "name": "Total stake: last earlier P-Chain live read vs the Builder Hub day ends before and after it",
+   "status": "fail",
+   "a": 202099909.55,
+   "b": 207600614.65323362,
+   "diff_pct": 2.6497,
+   "tolerance_pct": 1.0,
+   "detail": "live read at 2027-01-01T13:06:28Z"
+  }
+ ],
+ "warnings": 6,
  "error": null
 }
